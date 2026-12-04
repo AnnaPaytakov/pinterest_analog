@@ -10,6 +10,7 @@ from alembic import context
 from app.config import settings
 from app.database import Base
 from app.pins.models import Pin  # noqa: F401
+from app.users.models import User  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.DB_URL)
