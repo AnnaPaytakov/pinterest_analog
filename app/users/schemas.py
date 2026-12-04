@@ -13,3 +13,10 @@ class UserOut(BaseModel):
     id: int
     username: str
     created_at: datetime
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class UserMe(UserOut):
+    email: EmailStr
