@@ -25,4 +25,5 @@ class PinUpdate(BaseModel):
 
 class PinOut(PinCreate):
     id: int
+    user_id: int
     created_at: datetime

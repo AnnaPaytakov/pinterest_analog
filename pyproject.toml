@@ -12,3 +12,6 @@ dependencies = [
     "pyjwt>=2.15.1",
     "sqlalchemy>=2.1.9",
 ]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
