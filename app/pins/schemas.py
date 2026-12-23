@@ -2,6 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.users.schemas import UserShort
 
 class PinCreate(BaseModel):
     title: str = Field(min_length=1, max_length=100)
@@ -25,5 +26,5 @@ class PinUpdate(BaseModel):
 
 class PinOut(PinCreate):
     id: int
-    user_id: int
+    author: UserShort
     created_at: datetime

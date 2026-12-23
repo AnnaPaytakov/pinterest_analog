@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from app.dependencies import CurrentUserDep, SessionDep
 from app.pins.models import Pin
@@ -11,7 +12,8 @@ router = APIRouter(prefix="/pins", tags=["Пины"])
 
 
 async def get_pin_or_404(session: AsyncSession, pin_id: int) -> Pin:
-    pin = await session.get(Pin, pin_id)
+    query = select(Pin).options(joinedload(Pin.author)).where(Pin.id == pin_id)
+    pin = await session.scalar(query)
     if pin is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Пин не найден")
     return pin
@@ -31,7 +33,7 @@ async def get_pins(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ):
-    query = select(Pin)
+    query = select(Pin).options(joinedload(Pin.author))
     if user_id is not None:
         query = query.where(Pin.user_id == user_id)
     query = query.order_by(Pin.id.desc()).limit(limit).offset(offset)
@@ -46,10 +48,9 @@ async def get_pin(pin_id: int, session: SessionDep):
 
 @router.post("", response_model=PinOut, status_code=status.HTTP_201_CREATED)
 async def create_pin(data: PinCreate, user: CurrentUserDep, session: SessionDep):
-    pin = Pin(**data.model_dump(), user_id=user.id)
+    pin = Pin(**data.model_dump(), author=user)
     session.add(pin)
     await session.commit()
-    await session.refresh(pin)
     return pin
 
 

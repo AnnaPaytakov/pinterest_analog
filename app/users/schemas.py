@@ -20,3 +20,7 @@ class UserLogin(BaseModel):
 
 class UserMe(UserOut):
     email: EmailStr
+
+class UserShort(BaseModel):
+    id: int
+    username: str
